@@ -1,0 +1,22 @@
+# Git LFS routing. Nothing in the repo currently needs LFS (see the size audit below),
+# but these patterns catch it automatically if a large binary ever gets added - a model
+# checkpoint, a big export, a stray data file - instead of it silently bloating history.
+#
+# Deliberately NOT tracking .csv/.json/.txt here even though results/ has some: those are
+# small, human-readable, and diff-friendly in plain git. LFS is for large or binary files
+# where diffing is meaningless anyway.
+
+*.npy    filter=lfs diff=lfs merge=lfs -text
+*.npz    filter=lfs diff=lfs merge=lfs -text
+*.parquet filter=lfs diff=lfs merge=lfs -text
+*.pt     filter=lfs diff=lfs merge=lfs -text
+*.pth    filter=lfs diff=lfs merge=lfs -text
+*.ckpt   filter=lfs diff=lfs merge=lfs -text
+*.onnx   filter=lfs diff=lfs merge=lfs -text
+*.h5     filter=lfs diff=lfs merge=lfs -text
+*.pdf    filter=lfs diff=lfs merge=lfs -text
+
+# Notebooks with embedded plot images can grow large; route them through LFS once they
+# cross a size worth caring about. Currently the biggest is 177 KB - nowhere close.
+# Uncomment if a notebook's committed size becomes a problem:
+# *.ipynb  filter=lfs diff=lfs merge=lfs -text

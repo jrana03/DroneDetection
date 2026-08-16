@@ -1,0 +1,165 @@
+==============================================================================
+presence  (drone vs background, all segments)
+  rows 22,700   classes [np.int64(0), np.int64(1)]
+  MACRO F1 0.9975 +/- 0.0045    accuracy 0.9985
+  per-fold macro F1: 1.0000, 0.9884, 0.9993, 0.9996, 1.0000
+
+  per-class (pooled out-of-fold):
+                  precision    recall  f1-score   support
+    
+               0     0.9998    0.9922    0.9960      4100
+               1     0.9983    0.9999    0.9991     18600
+    
+        accuracy                         0.9985     22700
+       macro avg     0.9990    0.9961    0.9975     22700
+    weighted avg     0.9985    0.9985    0.9985     22700
+    
+  confusion matrix (rows = true):
+            pred 0  pred 1
+    true 0    4068      32
+    true 1       1   18599
+
+  top feature band10_db_p75 at 9.1% of total gain; top-5 31.7%
+  top 15 features:
+    band10_db_p75       220.0
+    band11_db_p25       166.4
+    band10_db_mean      140.8
+    band10_db_std       128.4
+    band03_db_p25       110.2
+    band11_db_min        75.0
+    band10_ratio_max     68.0
+    band10_ratio_p75     62.8
+    band10_ratio_std     55.2
+    band10_db_max        53.6
+    band03_db_min        47.2
+    band14_ratio_std     38.6
+    band15_db_mean       36.8
+    centroid_hz_min      32.4
+    band13_db_p25        31.0
+
+==============================================================================
+model  (Bebop / AR / Phantom, drone segments only)
+  rows 18,600   classes ['AR', 'Bebop', 'Phantom']
+  MACRO F1 0.8662 +/- 0.0138    accuracy 0.8640
+  per-fold macro F1: 0.8777, 0.8727, 0.8565, 0.8441, 0.8801
+
+  per-class (pooled out-of-fold):
+                  precision    recall  f1-score   support
+    
+              AR     0.8351    0.8816    0.8577      8100
+           Bebop     0.8744    0.8618    0.8680      8400
+         Phantom     0.9554    0.8052    0.8739      2100
+    
+        accuracy                         0.8640     18600
+       macro avg     0.8883    0.8495    0.8666     18600
+    weighted avg     0.8664    0.8640    0.8642     18600
+    
+  confusion matrix (rows = true):
+                  pred AR  pred Bebop  pred Phantom
+    true AR          7141         926            33
+    true Bebop       1115        7239            46
+    true Phantom      295         114          1691
+
+  top feature band10_db_mean at 2.5% of total gain; top-5 7.3%
+  top 15 features:
+    band10_db_mean      4252.2
+    band10_db_std       2351.6
+    band10_ratio_std    2290.8
+    band10_db_p75       2274.6
+    band11_db_max       1357.2
+    band11_db_std       1354.4
+    band12_db_mean      1341.8
+    band10_db_max       1322.8
+    band10_db_p25       1317.6
+    band04_db_p25       1302.0
+    band11_db_p25       1194.6
+    band05_ratio_max    1178.2
+    band11_ratio_max    1159.0
+    band11_db_mean      1120.2
+    band04_ratio_max    1101.4
+
+==============================================================================
+mode_AR  (flight mode, AR only)
+  rows 8,100   classes [np.int64(1), np.int64(2), np.int64(3), np.int64(4)]
+  MACRO F1 0.9159 +/- 0.0108    accuracy 0.9124
+  per-fold macro F1: 0.9105, 0.9042, 0.9207, 0.9346, 0.9093
+
+  per-class (pooled out-of-fold):
+                  precision    recall  f1-score   support
+    
+               1     0.8821    0.8729    0.8775      2100
+               2     0.8961    0.8957    0.8959      2100
+               3     0.8879    0.8981    0.8930      2100
+               4     0.9978    0.9972    0.9975      1800
+    
+        accuracy                         0.9130      8100
+       macro avg     0.9160    0.9160    0.9160      8100
+    weighted avg     0.9130    0.9130    0.9129      8100
+    
+  confusion matrix (rows = true):
+            pred 1  pred 2  pred 3  pred 4
+    true 1    1833     131     135       1
+    true 2     115    1881     103       1
+    true 3     127      85    1886       2
+    true 4       3       2       0    1795
+
+  top feature band10_db_mean at 3.2% of total gain; top-5 11.5%
+  top 15 features:
+    band10_db_mean      1094.6
+    band10_db_p75        945.0
+    band10_db_std        819.8
+    band10_db_max        552.2
+    band10_ratio_std     533.0
+    band10_db_p25        529.4
+    band10_ratio_p75     370.8
+    band10_ratio_max     346.4
+    band14_db_mean       322.2
+    band14_db_p25        319.2
+    band04_db_p25        309.2
+    band02_ratio_p75     298.0
+    band02_db_p25        285.8
+    band09_db_p25        277.8
+    band11_db_p25        266.4
+
+==============================================================================
+mode_Bebop  (flight mode, Bebop only)
+  rows 8,400   classes [np.int64(1), np.int64(2), np.int64(3), np.int64(4)]
+  MACRO F1 0.8622 +/- 0.0220    accuracy 0.8636
+  per-fold macro F1: 0.8416, 0.8756, 0.8709, 0.8909, 0.8321
+
+  per-class (pooled out-of-fold):
+                  precision    recall  f1-score   support
+    
+               1     0.9333    0.9595    0.9462      2100
+               2     0.8134    0.8305    0.8219      2100
+               3     0.8009    0.7471    0.7731      2100
+               4     0.8980    0.9143    0.9061      2100
+    
+        accuracy                         0.8629      8400
+       macro avg     0.8614    0.8629    0.8618      8400
+    weighted avg     0.8614    0.8629    0.8618      8400
+    
+  confusion matrix (rows = true):
+            pred 1  pred 2  pred 3  pred 4
+    true 1    2015      36      32      17
+    true 2      73    1744     247      36
+    true 3      53     313    1569     165
+    true 4      18      51     111    1920
+
+  top feature band10_db_mean at 2.6% of total gain; top-5 8.7%
+  top 15 features:
+    band10_db_mean       1108.8
+    band10_db_std        1015.0
+    band10_db_p75         580.0
+    band10_ratio_std      505.8
+    band10_ratio_mean     434.6
+    band11_db_p25         432.0
+    band12_db_p25         380.8
+    band10_db_p25         371.6
+    band10_db_max         368.4
+    band10_ratio_max      366.8
+    band10_ratio_p75      364.0
+    band04_db_p25         355.4
+    band11_db_max         315.6
+    band01_db_max         309.8
+    band11_ratio_max      305.8

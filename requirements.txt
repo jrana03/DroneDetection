@@ -1,0 +1,14 @@
+numpy>=1.26
+pandas>=2.1
+scipy>=1.11
+scikit-learn>=1.6        # StratifiedGroupKFold
+matplotlib>=3.8
+PyYAML>=6.0
+jupyter>=1.0
+nbconvert>=7.0
+optuna>=3.6
+lightgbm>=4.0
+pyarrow>=15.0           # parquet engine
+# CNN (track B) - install the CUDA build matching your GPU, or use Dockerfile.gpu.
+# An RTX 50-series (Blackwell, sm_120) card needs a cu128 build: torch>=2.7.
+torch>=2.7

@@ -1,0 +1,37 @@
+# GPU training image for the drone-detection CNN.
+#
+# Base image is PyTorch on CUDA 12.8. That is not arbitrary: the machine this targets has
+# an RTX 5070, which is Blackwell (compute capability sm_120). PyTorch builds against
+# CUDA 12.6 or earlier have no sm_120 kernels and fail at runtime with
+# "no kernel image is available for execution on the device" - the GPU is detected, and
+# then every kernel launch fails. CUDA 12.8 / PyTorch >= 2.7 is the floor for this card.
+#
+# Override at build time if you are on a different GPU:
+#   docker build -f Dockerfile.gpu --build-arg BASE=pytorch/pytorch:2.5.1-cuda12.4-cudnn9-runtime -t drone-detection-gpu .
+
+ARG BASE=pytorch/pytorch:2.8.0-cuda12.8-cudnn9-runtime
+FROM ${BASE}
+
+ENV PYTHONUNBUFFERED=1 \
+    PYTHONDONTWRITEBYTECODE=1 \
+    MPLBACKEND=Agg
+
+WORKDIR /workspace
+
+# Only the packages the container needs on top of the torch base image. torch itself is
+# NOT reinstalled - doing so would replace the CUDA-matched build with a generic wheel.
+RUN pip install --no-cache-dir \
+        numpy \
+        pandas \
+        pyarrow \
+        scipy \
+        scikit-learn \
+        optuna \
+        PyYAML \
+        matplotlib
+
+# The project is bind-mounted at run time, so nothing is COPYed here: code edits on the
+# host take effect immediately without a rebuild, and the 2.25 GB tensor cache never
+# enters the image.
+
+CMD ["python", "-c", "import torch; print(torch.__version__, torch.cuda.is_available())"]

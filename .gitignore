@@ -1,0 +1,100 @@
+# --- data ---------------------------------------------------------------------------
+# The DroneRF dataset is ~43 GB of CSVs and the derived caches add several more. None of
+# it belongs in git; everything under data/ is reproducible from the raw dataset with
+# scripts/build_manifest.py, src/splits.py and scripts/build_features.py.
+#
+# Ignore CONTENTS, keep the three directories via .gitkeep. Do NOT write this as
+# "data/" plus "!data/**/" negations: un-ignoring the directories makes git descend into
+# them, and the files inside then match no ignore rule at all - which stages all 43 GB.
+data/*
+!data/raw/
+!data/interim/
+!data/processed/
+data/raw/*
+data/interim/*
+data/processed/*
+!data/raw/.gitkeep
+!data/interim/.gitkeep
+!data/processed/.gitkeep
+
+# --- virtual environments -------------------------------------------------------------
+.venv/
+venv/
+env/
+ENV/
+# "Coding Side Projects/Drone Detection" unquoted on a venv command creates these two.
+/Detection/
+/Side/
+
+# --- python ---------------------------------------------------------------------------
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.Python
+build/
+develop-eggs/
+dist/
+downloads/
+eggs/
+.eggs/
+lib60/
+parts/
+sdist/
+var/
+wheels/
+*.egg-info/
+.installed.cfg
+*.egg
+
+# --- notebooks -------------------------------------------------------------------------
+.ipynb_checkpoints/
+*/.ipynb_checkpoints/*
+explore_raw.ipynb
+verify_pipeline.ipynb
+post_visuals.ipynb
+# NOTE: the notebooks themselves ARE committed, outputs included. They are the report:
+# 01 records the constants everything references, 02 verifies the H/L join, 03 and 04 are
+# the results. Stripping outputs would leave a reader with empty cells and no findings.
+
+# --- tooling ----------------------------------------------------------------------------
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+.tox/
+
+# --- editors / OS -------------------------------------------------------------------------
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# --- large / generated artefacts ----------------------------------------------------------
+*.npy
+*.npz
+*.parquet
+*.pt
+*.pth
+*.ckpt
+*.onnx
+
+# results/ IS committed - the CSV/TXT/JSON reports are small and are the record of what was
+# run. Only re-exclude anything oversized that lands there.
+!results/*.csv
+!results/*.txt
+!results/*.json
+
+# --- third-party documents -----------------------------------------------------------------
+# The DroneRF paper is copyrighted by its publisher. Redistributing the PDF from a public
+# repo is a licensing problem, not a size one - cite it in the README instead.
+*.pdf
+
+# --- misc ----------------------------------------------------------------------------------
+*.log
+optuna*.db
+mlruns/

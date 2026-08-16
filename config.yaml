@@ -1,0 +1,114 @@
+# Project-wide constants. Everything downstream reads these rather than hardcoding.
+
+# Acquisition constants, established in notebooks/explore_raw.ipynb.
+# fs_hz is the dataset's *stated* sample rate — it is not recorded in the CSVs.
+signal:
+  fs_hz: 40_000_000
+  samples_per_file: 10_000_000      # 250 ms per CSV
+  segment_len: 100_000              # 2.5 ms per segment
+  segments_per_file: 100
+
+paths:
+  raw: data/raw
+  manifest: data/interim/manifest.csv
+  splits: data/interim/splits.csv
+
+# H/L loading and joining. See src/io.py.
+features:
+  # Per-half normalisation applied before the halves are concatenated:
+  #   robust_z     (db - median) / (1.4826 * MAD)  per segment - shape only, level removed
+  #   zscore       (db - mean) / std               per segment - level removed
+  #   median_db     db - median                    per segment - level removed
+  #   reference_db  db - fixed band constant       level PRESERVED (see calibration below)
+  #   none          unchanged
+  # robust_z is the default asked for in the project brief. Note it discards the ~47 dB
+  # absolute power difference that separates a transmitting segment from a silent one;
+  # use reference_db for presence detection. See the src/io.py docstring.
+  # use robust_z for model/mode classification where spectral shape is the cue
+  normalise: reference_db
+  # bins dropped either side of the L|H join
+  seam_bins: 8
+
+# Framing / STFT. See src/framing.py.
+# The halves are framed and transformed separately, then joined per frame after the FFT.
+framing:
+  frame_len: 1024           # df = 40 MHz / 1024 = 39.06 kHz per bin; 25.6 us per frame
+  hop: 512                  # 50% overlap -> 194 frames per 100,000-sample segment
+  window: hann
+  normalise: reference_db
+  # 'segment' = one statistic per spectrogram, preserving which frames are loud (the
+  # burst structure the CNN needs). 'frame' normalises that away. Ignored by reference_db.
+  norm_scope: segment
+  # bins dropped either side of the L|H join, in FRAME bins (39 kHz each, not 400 Hz)
+  seam_bins: 2
+  dtype: float32
+
+# Track A - tabular features. See src/features_tabular.py.
+features_tabular:
+  n_subbands: 16              # -> 16 band_db + 16 band_ratio columns per frame
+  rolloff_fractions: [0.85, 0.95]
+  occupied_fraction: 0.99     # width of the contiguous span holding 99% of energy
+  peak_k: 6.0                 # peaks counted above median + k * 1.4826 * MAD
+  active_subband_db: 6.0      # sub-band counts as active this far over the noise floor
+  burst_db: 6.0               # frame counts as a burst this far over the noise floor
+
+# Track B - spectrogram tensor. See src/features_spectro.py.
+features_spectro:
+  n_freq_bins: 128            # 1022 joined bins averaged down to this
+  # 'zscore' = per-spectrogram mean/std (the brief's SNR normalisation; removes absolute
+  # level, keeps within-spectrogram structure). 'reference_db' keeps absolute level.
+  normalise: zscore
+  dtype: float32
+
+# Receiver noise floors, measured on no-drone data in notebooks/explore_raw.ipynb
+# (median dB of the rFFT magnitude, averaged over 100 background segments).
+# Used only by features.normalise = reference_db.
+calibration:
+  h_floor_db: 56.13
+  l_floor_db: 55.63
+
+# 2D CNN on track B. See src/cnn.py and src/augment.py.
+cnn:
+  channels: [16, 32, 64, 128]   # 4 conv blocks; ~100k params, ceiling is 500k
+  dropout: 0.3
+  batch_size: 64
+  epochs: 60
+  patience: 8                   # early stopping on a GROUPED validation slice of train
+  lr: 0.001
+  weight_decay: 0.0001
+  val_fraction: 0.2             # size of that validation slice
+  n_trials: 10                  # Optuna trials
+  num_workers: 0                # 0 on Windows; the container overrides to 4
+  # Train-split augmentation only. NO pitch/frequency shift: the frequency axis is
+  # absolute here, and shifting it would move real carrier frequencies.
+  augment:
+    noise_prob: 0.5
+    noise_snr_db: [5, 30]
+    gain_prob: 0.3
+    gain_offset: [-0.3, 0.3]    # in units of the tensor's own std, not dB (already z-scored)
+    contrast_prob: 0.3
+    contrast_scale: [0.8, 1.25]
+    freq_mask_prob: 0.5
+    freq_mask_max: 16           # of 128 frequency bins
+    freq_mask_count: 2
+    time_mask_prob: 0.5
+    time_mask_max: 24           # of 194 frames
+    time_mask_count: 2
+    time_shift_prob: 0.5
+
+# LightGBM baseline (track A). See src/models.py.
+baseline:
+  n_trials: 10          # Optuna trials, run INSIDE each outer fold's training data
+  inner_splits: 3       # grouped inner CV used for tuning
+
+# Grouped cross-validation. Groups are recording_id (BUI + chunk index), so no
+# recording is ever split across folds. See src/splits.py.
+splits:
+  # stratified_group_kfold keeps the class mix even across folds while respecting
+  # groups; group_kfold is the unstratified alternative (balances group sizes only).
+  method: stratified_group_kfold
+  n_splits: 5
+  seed: 42
+  # Column used to stratify. bui is the finest label (model + mode), so stratifying
+  # on it also balances presence and model. Ignored by group_kfold.
+  stratify_on: bui
